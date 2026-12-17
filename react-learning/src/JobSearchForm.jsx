@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useRef,useEffect, useState } from "react";
 function JobSearch(){
 const [jobTitle ,setJobTitle]=useState("");
 const [location, setLocation]=useState("");
@@ -16,6 +16,40 @@ const [applications, setApplications] = useState([
   { id: 2, company: "Amazon", status: "Applied" },
   { id: 3, company: "Microsoft", status: "Applied" }
 ]);
+const [users,setUsers]=useState([]);
+const [loading,setLoading]=useState(true);
+const [usersError,setUsersError]=useState("")
+const inputRef=useRef(null);
+
+function clearJobInput(){
+  
+  setJobTitle("");
+  inputRef.current.focus();
+}
+function focusJobInput() {
+  inputRef.current.focus();
+
+}
+
+async function fetchUsers() {
+  try{
+    const response = await fetch(
+  "https://jsonplaceholder.typicode.com/users"
+);
+if (!response.ok) {
+  throw new Error("Failed to fetch users");
+}
+const data = await response.json();
+setUsers(data);
+
+  }catch(error){
+setUsersError(error.message);
+  }finally{
+    setLoading(false)
+  }
+
+}
+
 function handleSubmit(event){
     event.preventDefault();
     if (jobTitle.trim() === "") {
@@ -69,6 +103,22 @@ function removeJob() {
 function updateLocation(){
   setUser({...user,location:"Bengaluru"})
 }
+useEffect(()=>{
+document.title = "My React Learning";
+console.log("Search details changed");
+},[jobTitle,location]);
+useEffect(()=>{
+  const timer= setInterval(()=>{
+    console.log("Timer running");
+  },1000)
+  return()=>{
+    clearInterval(timer)
+  }
+},[]);
+useEffect(() => {
+  fetchUsers();
+
+}, []);
 return(<>
 <h2>Saved Jobs</h2>
 <h2>User Profile</h2>
@@ -82,6 +132,22 @@ return(<>
   <p>{application.status}</p>
 </div>
 ))}
+<h2>API Users</h2>
+{loading?(
+  <p>Loading users...</p>
+):usersError?(
+<p>{usersError}</p>
+
+
+):users.length === 0 ?(
+   <p>No users found.</p>
+):(users.map((user)=>(
+  <div key={user.id}>
+    <p>{user.name}</p>
+    
+  </div>
+)))}
+
 <button type="button" onClick={updateApplicationStatus}>Update Google Status</button>
 <button type="button" onClick={removeApplication}>Remove Amazon</button>
 {savedJobs.map((jobs,index)=>(
@@ -92,7 +158,12 @@ return(<>
 value={jobTitle}
 onChange={(event)=>setJobTitle(event.target.value)}
 placeholder="Enter job title"
+ref={inputRef}
 />
+<button type="button" onClick={focusJobInput}>
+  Focus Job Input
+</button>
+<button type="button" onClick={clearJobInput}>Clear Search</button>
 <input
 value={location}
 onChange={(event)=>setLocation(event.target.value)}

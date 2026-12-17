@@ -4,8 +4,10 @@ const taskList=document.getElementById("task-list");
 const clearCompletedButton = document.getElementById("clear-completed");
 const filterButtons = document.querySelectorAll("[data-filter]");
 const taskSummary = document.getElementById("task-summary");
+
 let nextTaskId = 1;
 const tasks = [];
+
 function saveTasks() {
     localStorage.setItem("tasks", JSON.stringify(tasks));
 }

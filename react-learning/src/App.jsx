@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NameInput from "./NameInput";
 import './App.css'
 import JobCard from "./jobs";
